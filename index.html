@@ -41,7 +41,10 @@
   <script>
     const TOKEN_KEY = 'CONTRACT_TOKEN';
     window.addEventListener('message', (e) => {
-      if (!e.origin || !/(\.googleusercontent\.com|\.google\.com)$/i.test(e.origin.replace(/^https?:\/\//, ''))) return;
+      const origin = e.origin || '';
+      const isGoogle = /(\.googleusercontent\.com|\.google\.com)$/i.test(origin.replace(/^https?:\/\//, ''));
+      if (!isGoogle && origin !== 'null') return;
+
       const d = e.data || {};
       if (d.type === 'CONTRACT_SAVE_TOKEN' && d.token) {
         sessionStorage.setItem(TOKEN_KEY, d.token);
@@ -50,7 +53,7 @@
       } else if (d.type === 'CONTRACT_REQ_TOKEN') {
         const saved = sessionStorage.getItem(TOKEN_KEY) || '';
         if (e.source) {
-          e.source.postMessage({ type: 'CONTRACT_RES_TOKEN', token: saved }, e.origin);
+          e.source.postMessage({ type: 'CONTRACT_RES_TOKEN', token: saved }, origin === 'null' ? '*' : origin);
         }
       }
     });
